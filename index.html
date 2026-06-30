@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>롤 공략집 · LoL Strategy Guide</title>
+<style>
+  :root{
+    --bg:#ffffff; --fg:#1e2024; --muted:#8b909a; --line:#e6e8ec;
+    --soft:#f5f6f8; --soft2:#eef0f3; --accent:#2f6df6; --accent-soft:#e7efff;
+    --bad:#e5484d; --bad-soft:#fdecec; --good:#1aa672; --good-soft:#e6f6ef;
+    --shadow:0 6px 24px rgba(20,25,40,.10); --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+    background:var(--bg); color:var(--fg); -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;cursor:pointer}
+  /* ---------- top nav ---------- */
+  header.topbar{
+    position:sticky;top:0;z-index:30;background:rgba(255,255,255,.92);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:14px;padding:10px 18px;
+  }
+  .brand{font-weight:800;font-size:17px;letter-spacing:-.3px;white-space:nowrap;display:flex;align-items:center;gap:8px}
+  .brand .logo{width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#2f6df6,#7aa6ff);
+    display:grid;place-items:center;color:#fff;font-size:13px;font-weight:900}
+  nav.tabs{display:flex;gap:4px;flex:1}
+  .tab-btn{
+    border:none;background:transparent;color:var(--muted);font-weight:700;font-size:14.5px;
+    padding:9px 16px;border-radius:10px;transition:.15s;
+  }
+  .tab-btn:hover{background:var(--soft);color:var(--fg)}
+  .tab-btn.active{background:var(--accent-soft);color:var(--accent)}
+  .top-actions{display:flex;gap:8px;align-items:center}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 13px;font-weight:700;font-size:13.5px;color:var(--fg);transition:.15s}
+  .btn:hover{background:var(--soft)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{filter:brightness(1.05)}
+  .btn.ghost{border-color:transparent;background:transparent}
+  .btn.small{padding:5px 9px;font-size:12.5px;border-radius:8px}
+  .btn.danger{color:var(--bad);border-color:#f3c7c8}
+  .btn.danger:hover{background:var(--bad-soft)}
+
+  main{max-width:1180px;margin:0 auto;padding:20px 18px 80px}
+  .view{display:none}
+  .view.active{display:block}
+  .hint{color:var(--muted);font-size:13px}
+  .section-title{font-size:20px;font-weight:800;letter-spacing:-.4px;margin:4px 0 14px}
+
+  /* ---------- champion grid / cards ---------- */
+  .champ-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px}
+  .champ-card{
+    position:relative;border:1px solid var(--line);border-radius:12px;background:#fff;
+    padding:8px 6px 7px;text-align:center;transition:.12s;user-select:none;
+  }
+  .champ-card:hover{border-color:#cdd3dc;box-shadow:0 3px 12px rgba(20,25,40,.07)}
+  .champ-card.sel{border-color:var(--accent);background:var(--accent-soft)}
+  .champ-card img{width:54px;height:54px;border-radius:11px;display:block;margin:0 auto 5px;background:var(--soft)}
+  .champ-card .nm{font-size:11.5px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .champ-card .edit-dot{
+    position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:7px;border:none;
+    background:rgba(255,255,255,.92);box-shadow:0 1px 4px rgba(0,0,0,.12);display:none;
+    align-items:center;justify-content:center;font-size:12px;color:#555;
+  }
+  .champ-card:hover .edit-dot{display:flex}
+  .champ-card .tagdots{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;margin-top:3px;min-height:6px}
+  .champ-card .tagdots span{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+  .champ-card.drag{cursor:grab}
+  .champ-card.drag:active{cursor:grabbing}
+
+  /* ---------- tags view ---------- */
+  .split{display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:start}
+  .panel{border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+  .panel .ph{padding:12px 14px;border-bottom:1px solid var(--line);font-weight:800;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+  .panel .pb{padding:12px 14px}
+  .taglist{display:flex;flex-direction:column;gap:5px}
+  .tagrow{display:flex;align-items:center;gap:6px}
+  .tag-chip{
+    flex:1;text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:8px 11px;font-weight:700;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;gap:6px;
+  }
+  .tag-chip:hover{background:var(--soft)}
+  .tag-chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tag-chip.lane.active{background:#11203a;border-color:#11203a}
+  .tag-chip .cnt{font-size:11px;opacity:.7;font-weight:700}
+  .tag-chip.lane{border-style:dashed}
+  .addrow{display:flex;gap:6px;margin-top:10px}
+  .addrow input{flex:1;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13.5px;outline:none}
+  .addrow input:focus{border-color:var(--accent)}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .searchbox{border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:13.5px;outline:none;min-width:180px}
+  .searchbox:focus{border-color:var(--accent)}
+  .filterchips{display:flex;gap:6px;flex-wrap:wrap}
+  .fchip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 12px;font-size:12.5px;font-weight:700;color:var(--muted)}
+  .fchip:hover{background:var(--soft)}
+  .fchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .fchip.lane.on{background:#11203a;border-color:#11203a}
+
+  /* ---------- banpick view ---------- */
+  .bp{display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:start}
+  .lane-boxes{display:flex;flex-direction:column;gap:12px;position:sticky;top:74px}
+  .lane-box{border:1.5px dashed var(--line);border-radius:14px;background:var(--soft);min-height:78px;padding:10px 12px;transition:.12s}
+  .lane-box.over{border-color:var(--accent);background:var(--accent-soft)}
+  .lane-box .lh{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;color:#41464f;margin-bottom:8px}
+  .lane-box .lh .ico{width:22px;height:22px;border-radius:7px;background:#11203a;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800}
+  .lane-slots{display:flex;flex-wrap:wrap;gap:8px;min-height:30px}
+  .slot{position:relative;width:48px;text-align:center}
+  .slot img{width:46px;height:46px;border-radius:10px;background:#fff;border:1px solid var(--line)}
+  .slot .x{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;border:none;background:var(--bad);color:#fff;font-size:11px;line-height:1;display:none}
+  .slot:hover .x{display:block}
+  .lane-empty{font-size:12px;color:var(--muted)}
+  .modebar{display:flex;gap:6px;align-items:center;background:var(--soft);border-radius:10px;padding:4px}
+  .modebtn{border:none;background:transparent;border-radius:8px;padding:6px 12px;font-weight:700;font-size:12.5px;color:var(--muted)}
+  .modebtn.on{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+
+  /* ---------- matchup view ---------- */
+  .mu{display:grid;grid-template-columns:180px 1fr;gap:18px;align-items:start}
+  .lane-index{display:flex;flex-direction:column;gap:6px}
+  .lane-index button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:11px 14px;font-weight:800;font-size:14px;text-align:left;display:flex;justify-content:space-between;align-items:center}
+  .lane-index button:hover{background:var(--soft)}
+  .lane-index button.on{background:#11203a;border-color:#11203a;color:#fff}
+  .mu-right{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .mu-detail{display:grid;grid-template-columns:1fr;gap:14px}
+  .mu-head{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+  .mu-head img{width:60px;height:60px;border-radius:13px}
+  .mu-head .nm{font-weight:800;font-size:18px}
+  .mu-block{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .mu-block .mh{padding:10px 14px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:8px}
+  .mu-block.bad .mh{background:var(--bad-soft);color:var(--bad)}
+  .mu-block.good .mh{background:var(--good-soft);color:var(--good)}
+  .mu-block .mbd{padding:12px 14px}
+
+  /* ---------- guide view ---------- */
+  /* 공략 탭은 main(1180px) 폭을 벗어나 화면을 더 넓게 사용 */
+  #view-guide.active{width:94vw;max-width:1560px;position:relative;left:50%;transform:translateX(-50%)}
+  .guide{display:grid;grid-template-columns:260px 1fr;gap:18px;align-items:start;min-height:88vh}
+  .gidx{display:flex;flex-direction:column;gap:2px}
+  .gidx .gitem{display:flex;align-items:center;gap:8px;border:none;background:transparent;border-radius:8px;padding:8px 10px;font-weight:600;font-size:14px;text-align:left;width:100%;color:#3a3f47}
+  .gidx .gitem:hover{background:var(--soft)}
+  .gidx .gitem.on{background:var(--accent-soft);color:var(--accent);font-weight:800}
+  .gidx .gitem .doc{opacity:.6}
+  .geditor{border:1px solid var(--line);border-radius:14px;min-height:88vh;overflow:hidden;display:flex;flex-direction:column}
+  .gtoolbar{display:flex;gap:2px;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--line);background:#fcfcfd;position:sticky;top:64px;z-index:5}
+  .gtoolbar button{border:1px solid transparent;background:transparent;border-radius:7px;padding:6px 10px;font-size:13px;font-weight:700;color:#444;min-width:30px}
+  .gtoolbar button:hover{background:var(--soft);border-color:var(--line)}
+  .gtitle{width:100%;border:none;outline:none;font-size:30px;font-weight:800;letter-spacing:-.6px;padding:22px 26px 6px}
+  .gcontent{padding:6px 26px 60px;outline:none;font-size:15.5px;line-height:1.75;min-height:70vh;flex:1}
+  .gidx .gtitle-input{flex:1;border:1px solid var(--accent);border-radius:6px;padding:4px 7px;font-size:14px;font-weight:700;outline:none;min-width:0}
+  .gcontent:empty:before{content:attr(data-ph);color:var(--muted)}
+  .gcontent h2{font-size:22px;margin:22px 0 8px}
+  .gcontent h3{font-size:18px;margin:18px 0 6px}
+  .gcontent ul,.gcontent ol{padding-left:24px}
+  .gcontent blockquote{border-left:3px solid var(--accent);margin:10px 0;padding:4px 14px;color:#444;background:var(--soft)}
+
+  /* ---------- modal ---------- */
+  .modal-bg{position:fixed;inset:0;background:rgba(15,20,30,.42);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:48px 16px;overflow:auto}
+  .modal-bg.open{display:flex}
+  .modal{background:#fff;border-radius:16px;box-shadow:var(--shadow);width:100%;max-width:620px;overflow:hidden}
+  .modal .mhd{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+  .modal .mhd h3{margin:0;font-size:17px;font-weight:800}
+  .modal .mbody{padding:16px 18px;max-height:64vh;overflow:auto}
+  .modal .mfoot{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+  .seg{display:flex;gap:4px;background:var(--soft);border-radius:10px;padding:3px;margin-bottom:14px}
+  .seg button{flex:1;border:none;background:transparent;border-radius:8px;padding:8px;font-weight:700;font-size:13.5px;color:var(--muted)}
+  .seg button.on{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
+  .pick-cell{border:1px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;position:relative}
+  .pick-cell img{width:44px;height:44px;border-radius:9px;display:block;margin:0 auto 3px}
+  .pick-cell .nm{font-size:10.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pick-cell.on{border-color:var(--accent);background:var(--accent-soft)}
+  .pick-cell.on:after{content:"✓";position:absolute;top:3px;right:5px;color:var(--accent);font-weight:900;font-size:13px}
+  .tagedit{display:flex;flex-wrap:wrap;gap:7px}
+  .tagedit .te{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 13px;font-size:13px;font-weight:700;color:var(--muted)}
+  .tagedit .te.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tagedit .te.lane{border-style:dashed}
+  .tagedit .te.lane.on{background:#11203a;border-color:#11203a}
+  .chiprow{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}
+  .mini{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border-radius:20px;padding:4px 6px 4px 4px;font-size:12.5px;font-weight:700}
+  .mini img{width:24px;height:24px;border-radius:6px}
+  .mini button{border:none;background:transparent;color:var(--bad);font-weight:900;font-size:14px;line-height:1;padding:0 2px}
+  textarea.share{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;font-family:ui-monospace,monospace;resize:vertical;min-height:70px;outline:none}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#11203a;color:#fff;padding:11px 18px;border-radius:10px;font-weight:700;font-size:13.5px;z-index:200;opacity:0;transition:.25s;pointer-events:none}
+  .toast.show{opacity:1}
+  .loading{display:grid;place-items:center;min-height:50vh;color:var(--muted);font-weight:700;gap:12px}
+  .spinner{width:34px;height:34px;border:3px solid var(--soft2);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media(max-width:820px){
+    .split,.bp,.mu,.guide{grid-template-columns:1fr}
+    .mu-right{grid-template-columns:1fr}
+    .lane-boxes{position:static}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">LoL</span><span>롤 공략집</span></div>
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="tags">태그</button>
+    <button class="tab-btn" data-tab="banpick">밴픽</button>
+    <button class="tab-btn" data-tab="matchup">상성</button>
+    <button class="tab-btn" data-tab="guide">공략</button>
+  </nav>
+  <div class="top-actions">
+    <button class="btn ghost small" id="resetBtn" title="저장된 데이터 초기화">초기화</button>
+    <button class="btn primary" id="shareBtn">공유</button>
+  </div>
+</header>
+
+<main id="app">
+  <div class="loading" id="loadingPane">
+    <div class="spinner"></div>
+    <div>챔피언 데이터를 불러오는 중…</div>
+  </div>
+
+  <!-- ===== TAGS ===== -->
+  <section class="view" id="view-tags">
+    <h2 class="section-title">태그 — 챔피언 분류</h2>
+    <p class="hint" style="margin-top:-8px;margin-bottom:14px">왼쪽에서 태그를 선택한 뒤, 챔피언을 클릭하면 그 태그가 적용/해제됩니다. 태그는 직접 추가할 수 있어요.</p>
+    <div class="split">
+      <div class="panel">
+        <div class="ph">태그</div>
+        <div class="pb">
+          <div class="taglist" id="tagSidebar"></div>
+          <div class="addrow">
+            <input id="newTagInput" placeholder="새 태그 입력…" maxlength="14" />
+            <button class="btn primary small" id="addTagBtn">추가</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="toolbar">
+          <input class="searchbox" id="tagSearch" placeholder="챔피언 검색…" />
+          <span class="hint" id="tagSelInfo"></span>
+        </div>
+        <div class="champ-grid" id="tagGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== BANPICK ===== -->
+  <section class="view" id="view-banpick">
+    <h2 class="section-title">밴픽 — 챔피언 카드를 라인 박스로 드래그</h2>
+    <div class="bp">
+      <div>
+        <div class="toolbar">
+          <div class="modebar">
+            <button class="modebtn on" data-mode="pick" id="modePick">픽</button>
+            <button class="modebtn" data-mode="tag">태그</button>
+            <button class="modebtn" data-mode="counter">상성</button>
+          </div>
+          <input class="searchbox" id="bpSearch" placeholder="챔피언 검색…" />
+          <button class="btn small" id="bpClearFilter">필터 해제</button>
+        </div>
+        <div class="filterchips" id="bpFilters" style="margin-bottom:14px"></div>
+        <p class="hint" id="bpModeHint" style="margin:0 0 12px"></p>
+        <div class="champ-grid" id="bpGrid"></div>
+      </div>
+      <div class="lane-boxes" id="laneBoxes"></div>
+    </div>
+  </section>
+
+  <!-- ===== MATCHUP ===== -->
+  <section class="view" id="view-matchup">
+    <h2 class="section-title">상성</h2>
+    <p class="hint" style="margin-top:-8px;margin-bottom:14px">라인을 고르고 챔피언을 클릭하세요. 위쪽 <b>불리한 상성</b>에서 같은 라인 챔피언을 직접 등록하면, 아래 <b>유리한 상성</b>은 자동 계산됩니다. (여기서 등록한 상성이 밴픽 <b>상성 모드</b> 필터에 쓰입니다)</p>
+    <div class="mu">
+      <div class="lane-index" id="muLaneIndex"></div>
+      <div class="mu-right">
+        <div>
+          <div class="hint" style="margin-bottom:8px;font-weight:700" id="muLaneTitle">라인을 선택하세요</div>
+          <div class="champ-grid" id="muGrid"></div>
+        </div>
+        <div class="mu-detail" id="muDetail">
+          <div class="hint">챔피언을 선택하면 상성 정보가 표시됩니다.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== GUIDE ===== -->
+  <section class="view" id="view-guide">
+    <h2 class="section-title">공략 노트</h2>
+    <div class="guide">
+      <div class="panel" style="position:sticky;top:74px">
+        <div class="ph">인덱스 <button class="btn primary small" id="addPageBtn">+ 새 글</button></div>
+        <div class="pb"><div class="gidx" id="guideIndex"></div></div>
+      </div>
+      <div class="geditor">
+        <div class="gtoolbar" id="gToolbar">
+          <button data-cmd="formatBlock" data-val="h2" title="제목">H2</button>
+          <button data-cmd="formatBlock" data-val="h3" title="소제목">H3</button>
+          <button data-cmd="formatBlock" data-val="p" title="본문">¶</button>
+          <button data-cmd="bold" title="굵게"><b>B</b></button>
+          <button data-cmd="italic" title="기울임"><i>I</i></button>
+          <button data-cmd="underline" title="밑줄"><u>U</u></button>
+          <button data-cmd="insertUnorderedList" title="목록">• 목록</button>
+          <button data-cmd="insertOrderedList" title="번호목록">1. 목록</button>
+          <button data-cmd="formatBlock" data-val="blockquote" title="인용">❝</button>
+          <button data-cmd="removeFormat" title="서식 지우기">⌫</button>
+        </div>
+        <input class="gtitle" id="gTitle" placeholder="제목 없음" />
+        <div class="gcontent" id="gContent" contenteditable="true" data-ph="여기에 내용을 작성하세요. 챔피언 공략, 룬, 스킬 빌드, 운영 등을 자유롭게 정리할 수 있어요…"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- champion editor modal -->
+<div class="modal-bg" id="champModal">
+  <div class="modal">
+    <div class="mhd"><h3 id="cmTitle">챔피언</h3><button class="btn ghost small" data-close>✕</button></div>
+    <div class="mbody">
+      <p class="hint" style="margin-top:0">이 챔피언에 적용할 태그를 선택하세요. (상성 등록은 <b>상성 탭</b>에서 합니다)</p>
+      <div id="cmTags"></div>
+    </div>
+    <div class="mfoot"><button class="btn primary" data-close>완료</button></div>
+  </div>
+</div>
+
+<!-- champion picker modal (for counters) -->
+<div class="modal-bg" id="pickModal">
+  <div class="modal">
+    <div class="mhd"><h3 id="pkTitle">챔피언 선택</h3><button class="btn ghost small" data-pkclose>✕</button></div>
+    <div class="mbody">
+      <input class="searchbox" id="pkSearch" placeholder="검색…" style="width:100%;margin-bottom:12px" />
+      <div class="pick-grid" id="pkGrid"></div>
+    </div>
+    <div class="mfoot"><button class="btn primary" data-pkclose>완료</button></div>
+  </div>
+</div>
+
+<!-- share modal -->
+<div class="modal-bg" id="shareModal">
+  <div class="modal">
+    <div class="mhd"><h3>공유 &amp; 편집</h3><button class="btn ghost small" data-shclose>✕</button></div>
+    <div class="mbody">
+      <div id="shRoomState"></div>
+      <div style="height:1px;background:var(--line);margin:16px 0 12px"></div>
+      <label class="hint" style="font-weight:800">공유 링크 (인터넷 없이도 됨 · 짧게 압축됨)</label>
+      <textarea class="share" id="shareLink" readonly style="min-height:52px"></textarea>
+      <div style="display:flex;gap:8px;margin:8px 0 12px;flex-wrap:wrap">
+        <button class="btn primary small" id="copyLinkBtn">링크 복사</button>
+        <button class="btn small" id="exportBtn">파일로 내보내기 (.json)</button>
+        <button class="btn small" id="importBtn">파일 불러오기</button>
+        <input type="file" id="importFile" accept="application/json" style="display:none" />
+      </div>
+      <p class="hint" style="margin:0">권장: <b>온라인 공유 방</b> — 짧은 코드만 보내면 친구가 같이 편집할 수 있어요. 인터넷이 안 되거나 외부 저장이 싫으면 위 <b>링크/파일</b>을 쓰세요.</p>
+    </div>
+    <div class="mfoot"><button class="btn primary" data-shclose>닫기</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>/* lz-string 1.5.0 (MIT) */
+var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();"function"==typeof define&&define.amd?define(function(){return LZString}):"undefined"!=typeof module&&null!=module?module.exports=LZString:"undefined"!=typeof angular&&null!=angular&&angular.module("LZString",[]).factory("LZString",function(){return LZString});
+</script>
+<script>
+/* ============================================================
+   롤 공략집 — single file app
+   ============================================================ */
+const LANES = [
+  {key:'TOP', label:'탑', ico:'탑'},
+  {key:'JUNGLE', label:'정글', ico:'정'},
+  {key:'MID', label:'미드', ico:'미'},
+  {key:'ADC', label:'원딜', ico:'원'},
+  {key:'SUPPORT', label:'서폿', ico:'폿'},
+];
+const LANE_LABELS = LANES.map(l=>l.label);
+const CLASS_KO = {Fighter:'전사',Mage:'마법사',Assassin:'암살자',Tank:'탱커',Support:'서포터',Marksman:'원거리'};
+const FALLBACK_VER = '15.10.1';
+const LS_KEY = 'lol_guide_state_v1';
+
+let CHAMPS = {};      // id -> {id,name,img,classes:[]}
+let CHAMP_LIST = [];  // sorted array of champ objects
+let DDVER = FALLBACK_VER;
+
+/* ---------------- state ---------------- */
+let state = {
+  v:1,
+  tags:[...LANE_LABELS, '전사','마법사','암살자','탱커','서포터','원거리'],
+  champTags:{},     // id -> [tag]
+  counters:{},      // laneKey -> { id -> [ids it is WEAK against, in that lane] }
+  picks:{TOP:[],JUNGLE:[],MID:[],ADC:[],SUPPORT:[]},
+  guide:{pages:[], active:null},
+  roomId:null,   // online 공유 방 id (jsonblob)
+};
+
+function save(){ _lastLocalEditAt=Date.now(); try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} scheduleRoomSync(); }
+let pendingRoom=null;
+function load(){
+  // priority: online room > shared link hash > localStorage
+  const h = location.hash;
+  const mRoom = h.match(/[#&]room=([\w-]+)/);
+  if(mRoom){ pendingRoom = mRoom[1]; return; }   // joined after champions load
+  let json=null;
+  if(h.startsWith('#z=')){ try{ json = LZString.decompressFromEncodedURIComponent(h.slice(3)); }catch(e){} }
+  else if(h.startsWith('#d=')){ try{ json = b64d(h.slice(3)); }catch(e){} }
+  if(json){
+    try{
+      mergeState(JSON.parse(json)); save();
+      history.replaceState(null,'',location.pathname+location.search);
+      toast('공유된 공략집을 불러왔어요');
+      return;
+    }catch(e){ console.warn('share parse fail',e); }
+  }
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw) mergeState(JSON.parse(raw));
+  }catch(e){}
+}
+function mergeState(obj){
+  if(!obj || typeof obj!=='object') return;
+  state.tags = Array.isArray(obj.tags)&&obj.tags.length ? obj.tags : state.tags;
+  // ensure lanes always present at front
+  LANE_LABELS.forEach(l=>{ if(!state.tags.includes(l)) state.tags.unshift(l); });
+  state.champTags = obj.champTags||{};
+  state.counters = migrateCounters(obj.counters||{});
+  state.picks = Object.assign({TOP:[],JUNGLE:[],MID:[],ADC:[],SUPPORT:[]}, obj.picks||{});
+  state.guide = obj.guide && Array.isArray(obj.guide.pages) ? obj.guide : state.guide;
+  if(obj.roomId) state.roomId = obj.roomId;
+}
+
+/* unicode-safe base64 */
+function b64e(s){ return btoa(unescape(encodeURIComponent(s))); }
+function b64d(s){ return decodeURIComponent(escape(atob(s))); }
+
+/* ---------------- helpers ---------------- */
+function $(s,r=document){return r.querySelector(s);}
+function $all(s,r=document){return [...r.querySelectorAll(s)];}
+function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+function imgUrl(id){return `https://ddragon.leagueoflegends.com/cdn/${DDVER}/img/champion/${id}.png`;}
+function champTagsOf(id){return state.champTags[id]||[];}
+function hasTag(id,t){return champTagsOf(id).includes(t);}
+function toggleTag(id,t){
+  const arr = state.champTags[id]||(state.champTags[id]=[]);
+  const i = arr.indexOf(t);
+  if(i>=0) arr.splice(i,1); else arr.push(t);
+  if(!arr.length) delete state.champTags[id];
+  save();
+}
+function countTag(t){return Object.keys(state.champTags).filter(id=>state.champTags[id].includes(t)).length;}
+let _toastTimer;
+function toast(msg){
+  const t=$('#toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(_toastTimer); _toastTimer=setTimeout(()=>t.classList.remove('show'),1900);
+}
+
+/* counters are LANE-SCOPED: state.counters[laneKey][A] = champs (in that lane) that A is WEAK against.
+   For the same lane, if A is weak vs B then B is favorable vs A — so favorable is the reverse. */
+function migrateCounters(c){
+  if(!c||typeof c!=='object') return {};
+  const isOld = Object.values(c).some(v=>Array.isArray(v)); // old flat format: id -> [ids]
+  if(!isOld) return c; // already lane-scoped
+  const out={}; LANES.forEach(l=>out[l.key]={});
+  for(const id in c){
+    const targets=c[id]; if(!Array.isArray(targets)) continue;
+    LANES.forEach(l=>{
+      if(hasTag(id,l.label)){
+        targets.forEach(t=>{ (out[l.key][id]||(out[l.key][id]=[])).push(t); });
+      }
+    });
+  }
+  return out;
+}
+function laneCounters(lane){ return state.counters[lane]||(state.counters[lane]={}); }
+function counterInLane(lane,id){ return (state.counters[lane]&&state.counters[lane][id])||[]; }       // 불리한 상성 (id가 약한 챔프)
+function favorableInLane(lane,id){                                                                    // 유리한 상성 (id가 이기는 챔프)
+  const out=[]; const lc=state.counters[lane]||{};
+  for(const b in lc){ if(lc[b].includes(id)) out.push(b); }
+  return out;
+}
+function addCounterLane(lane,id,target){
+  const lc=laneCounters(lane); const arr=lc[id]||(lc[id]=[]);
+  if(!arr.includes(target)) arr.push(target);
+  save();
+}
+function removeCounterLane(lane,id,target){
+  const lc=state.counters[lane]; if(!lc||!lc[id]) return;
+  const arr=lc[id]; const i=arr.indexOf(target); if(i>=0)arr.splice(i,1);
+  if(!arr.length) delete lc[id];
+  save();
+}
+/* champs favorable AGAINST id, across every lane id plays (for the banpick filter) */
+function favorableAgainst(id){
+  const set=new Set();
+  LANES.forEach(l=>{ if(hasTag(id,l.label)) counterInLane(l.key,id).forEach(x=>set.add(x)); });
+  return [...set];
+}
+function hasAnyCounter(id){
+  for(const l in state.counters){ const a=state.counters[l][id]; if(a&&a.length) return true; }
+  return false;
+}
+function hasAnyFavorable(id){
+  for(const l in state.counters){ const lc=state.counters[l]; for(const b in lc){ if(lc[b].includes(id)) return true; } }
+  return false;
+}
+
+/* ============================================================
+   load champion data
+   ============================================================ */
+async function loadChampions(){
+  try{
+    const vr = await fetch('https://ddragon.leagueoflegends.com/api/versions.json');
+    const vs = await vr.json();
+    if(Array.isArray(vs)&&vs.length) DDVER = vs[0];
+  }catch(e){ DDVER = FALLBACK_VER; }
+  let data=null;
+  for(const ver of [DDVER, FALLBACK_VER]){
+    try{
+      const r = await fetch(`https://ddragon.leagueoflegends.com/cdn/${ver}/data/ko_KR/champion.json`);
+      const j = await r.json();
+      if(j&&j.data){ data=j.data; DDVER=ver; break; }
+    }catch(e){}
+  }
+  if(!data) throw new Error('no champ data');
+  for(const k in data){
+    const c=data[k];
+    CHAMPS[c.id]={id:c.id, name:c.name, classes:(c.tags||[]).map(t=>CLASS_KO[t]).filter(Boolean)};
+  }
+  CHAMP_LIST = Object.values(CHAMPS).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+  // seed class tags for champs that have no tags yet
+  let seeded=false;
+  for(const c of CHAMP_LIST){
+    if(!state.champTags[c.id] && c.classes.length){
+      state.champTags[c.id]=[...c.classes]; seeded=true;
+    }
+  }
+  if(seeded) save();
+}
+
+/* ============================================================
+   TAGS view
+   ============================================================ */
+let activeTag = LANE_LABELS[0];
+let tagSearch='';
+function renderTagSidebar(){
+  const box=$('#tagSidebar'); box.innerHTML='';
+  state.tags.forEach(t=>{
+    const isLane = LANE_LABELS.includes(t);
+    const row=el('div','tagrow');
+    const chip=el('button','tag-chip'+(isLane?' lane':'')+(t===activeTag?' active':''));
+    chip.innerHTML=`<span>${esc(t)}</span><span class="cnt">${countTag(t)}</span>`;
+    chip.onclick=()=>{activeTag=t; renderTagSidebar(); renderTagGrid(); updateTagInfo();};
+    row.appendChild(chip);
+    if(!isLane){
+      const del=el('button','btn ghost small','✕'); del.title='태그 삭제';
+      del.onclick=(e)=>{e.stopPropagation(); deleteTag(t);};
+      row.appendChild(del);
+    }
+    box.appendChild(row);
+  });
+}
+function deleteTag(t){
+  if(!confirm(`'${t}' 태그를 삭제할까요? (챔피언에서도 제거됩니다)`)) return;
+  state.tags=state.tags.filter(x=>x!==t);
+  for(const id in state.champTags){ state.champTags[id]=state.champTags[id].filter(x=>x!==t); if(!state.champTags[id].length)delete state.champTags[id]; }
+  if(activeTag===t) activeTag=LANE_LABELS[0];
+  save(); renderTagSidebar(); renderTagGrid(); renderBPFilters();
+}
+function addTag(){
+  const inp=$('#newTagInput'); const v=inp.value.trim();
+  if(!v) return;
+  if(state.tags.includes(v)){ toast('이미 있는 태그예요'); return; }
+  state.tags.push(v); inp.value=''; save();
+  activeTag=v; renderTagSidebar(); renderTagGrid(); renderBPFilters(); updateTagInfo();
+}
+function updateTagInfo(){
+  $('#tagSelInfo').innerHTML = `선택된 태그: <b style="color:#2f6df6">${esc(activeTag)}</b> — 챔피언을 클릭해 적용/해제`;
+}
+function renderTagGrid(){
+  const grid=$('#tagGrid'); grid.innerHTML='';
+  const q=tagSearch.toLowerCase();
+  CHAMP_LIST.filter(c=>!q||c.name.toLowerCase().includes(q)).forEach(c=>{
+    const on=hasTag(c.id,activeTag);
+    const card=el('div','champ-card'+(on?' sel':''));
+    card.innerHTML=`
+      <button class="edit-dot" title="자세히">⋯</button>
+      <img loading="lazy" src="${imgUrl(c.id)}" alt="${esc(c.name)}"/>
+      <div class="nm">${esc(c.name)}</div>
+      <div class="tagdots">${champTagsOf(c.id).slice(0,5).map(()=>'<span></span>').join('')}</div>`;
+    card.onclick=(e)=>{
+      if(e.target.classList.contains('edit-dot')){ openChampModal(c.id); return; }
+      toggleTag(c.id,activeTag); renderTagGrid(); renderTagSidebar(); updateTagInfo();
+    };
+    grid.appendChild(card);
+  });
+}
+
+/* ============================================================
+   BANPICK view
+   ============================================================ */
+let bpMode='pick';
+let bpFilterTags=new Set();
+let bpSearch='';
+let bpCounterTarget=null;   // 상성 모드에서 선택한 '상대' 챔피언
+function renderBPFilters(){
+  const box=$('#bpFilters'); box.innerHTML='';
+  state.tags.forEach(t=>{
+    const isLane=LANE_LABELS.includes(t);
+    const c=el('button','fchip'+(isLane?' lane':'')+(bpFilterTags.has(t)?' on':''),esc(t));
+    c.onclick=()=>{ bpFilterTags.has(t)?bpFilterTags.delete(t):bpFilterTags.add(t); renderBPFilters(); renderBPGrid(); };
+    box.appendChild(c);
+  });
+}
+function bpModeHint(){
+  const h=$('#bpModeHint');
+  if(bpMode==='pick'){ h.innerHTML='카드를 오른쪽 <b>라인 박스</b>로 드래그해 픽하세요.'; return; }
+  if(bpMode==='tag'){ h.innerHTML='<b>태그 모드</b> — 챔피언을 클릭하면 ⋯ 편집창에서 태그를 지정할 수 있어요.'; return; }
+  // counter mode
+  if(bpCounterTarget){
+    const c=CHAMPS[bpCounterTarget];
+    h.innerHTML=`<span class="mini" style="background:var(--accent-soft)"><img src="${imgUrl(bpCounterTarget)}"/><b>${esc(c.name)}</b></span> 상대로 <b style="color:#1aa672">유리한 챔피언</b>만 표시 중 · <a href="#" id="bpClearTarget" style="color:#2f6df6;font-weight:700;text-decoration:none">전체 보기</a>`;
+    const a=$('#bpClearTarget'); if(a) a.onclick=(e)=>{e.preventDefault(); bpCounterTarget=null; bpModeHint(); renderBPGrid();};
+  } else {
+    h.innerHTML='<b>상성 모드</b> — 상대할 챔피언을 클릭하면, 상성 탭에서 등록한 정보로 그 챔피언 상대 <b>유리한 챔프</b>들만 분류해 보여줍니다.';
+  }
+}
+function renderBPGrid(){
+  const grid=$('#bpGrid'); grid.innerHTML='';
+  const q=bpSearch.toLowerCase();
+  const favSet = (bpMode==='counter'&&bpCounterTarget) ? new Set(favorableAgainst(bpCounterTarget)) : null;
+  let list = CHAMP_LIST.filter(c=>{
+    if(q && !c.name.toLowerCase().includes(q)) return false;
+    for(const t of bpFilterTags){ if(!hasTag(c.id,t)) return false; }
+    if(favSet){ if(c.id===bpCounterTarget || !favSet.has(c.id)) return false; }
+    return true;
+  });
+  if(favSet && !list.length){
+    grid.innerHTML=`<p class="hint">${esc(CHAMPS[bpCounterTarget].name)} 상대로 등록된 유리한 챔피언이 없어요. 상성 탭에서 상성을 먼저 등록하세요.</p>`;
+    return;
+  }
+  list.forEach(c=>{
+    const card=el('div','champ-card'+(bpMode==='pick'?' drag':''));
+    card.draggable = (bpMode==='pick');
+    card.innerHTML=`
+      <button class="edit-dot" title="편집">✎</button>
+      <img loading="lazy" src="${imgUrl(c.id)}" alt="${esc(c.name)}"/>
+      <div class="nm">${esc(c.name)}</div>
+      <div class="tagdots">${hasAnyCounter(c.id)?'<span style="background:#e5484d"></span>':''}${hasAnyFavorable(c.id)?'<span style="background:#1aa672"></span>':''}</div>`;
+    card.ondragstart=(e)=>{ e.dataTransfer.setData('text/plain',c.id); e.dataTransfer.effectAllowed='copy'; };
+    card.onclick=(e)=>{
+      if(e.target.classList.contains('edit-dot')){ openChampModal(c.id); return; }
+      if(bpMode==='tag'){ openChampModal(c.id); }
+      else if(bpMode==='counter'){ bpCounterTarget=c.id; bpModeHint(); renderBPGrid(); }
+    };
+    grid.appendChild(card);
+  });
+}
+function renderLaneBoxes(){
+  const box=$('#laneBoxes'); box.innerHTML='';
+  LANES.forEach(l=>{
+    const b=el('div','lane-box'); b.dataset.lane=l.key;
+    const slots=state.picks[l.key]||[];
+    b.innerHTML=`<div class="lh"><span class="ico">${l.ico}</span>${l.label}</div>`;
+    const slotWrap=el('div','lane-slots');
+    if(!slots.length) slotWrap.innerHTML='<span class="lane-empty">여기로 챔피언을 드래그</span>';
+    slots.forEach(id=>{
+      const s=el('div','slot');
+      s.innerHTML=`<img src="${imgUrl(id)}" title="${esc(CHAMPS[id]?CHAMPS[id].name:id)}"/><button class="x">✕</button>`;
+      s.querySelector('.x').onclick=()=>{ state.picks[l.key]=state.picks[l.key].filter(x=>x!==id); save(); renderLaneBoxes(); };
+      slotWrap.appendChild(s);
+    });
+    b.appendChild(slotWrap);
+    b.ondragover=(e)=>{ e.preventDefault(); b.classList.add('over'); };
+    b.ondragleave=()=>b.classList.remove('over');
+    b.ondrop=(e)=>{
+      e.preventDefault(); b.classList.remove('over');
+      const id=e.dataTransfer.getData('text/plain'); if(!id||!CHAMPS[id])return;
+      if(!state.picks[l.key].includes(id)) state.picks[l.key].push(id);
+      save(); renderLaneBoxes();
+    };
+    box.appendChild(b);
+  });
+}
+function setBPMode(m){
+  bpMode=m;
+  if(m!=='counter') bpCounterTarget=null;
+  $all('.modebtn').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+  bpModeHint(); renderBPGrid();
+}
+
+/* ============================================================
+   MATCHUP view
+   ============================================================ */
+let muLane=null, muChamp=null;
+function renderMuIndex(){
+  const box=$('#muLaneIndex'); box.innerHTML='';
+  LANES.forEach(l=>{
+    const n=CHAMP_LIST.filter(c=>hasTag(c.id,l.label)).length;
+    const b=el('button',(muLane===l.key?'on':''),`<span>${l.label}</span><span class="cnt" style="opacity:.6;font-size:12px">${n}</span>`);
+    b.onclick=()=>{ muLane=l.key; muChamp=null; renderMuIndex(); renderMuGrid(); renderMuDetail(); };
+    box.appendChild(b);
+  });
+}
+function renderMuGrid(){
+  const grid=$('#muGrid'); const title=$('#muLaneTitle');
+  grid.innerHTML='';
+  if(!muLane){ title.textContent='라인을 선택하세요'; return; }
+  const lane=LANES.find(l=>l.key===muLane);
+  title.innerHTML=`<b>${lane.label}</b> 챔피언 — 클릭해서 상성 보기`;
+  const list=CHAMP_LIST.filter(c=>hasTag(c.id,lane.label));
+  if(!list.length){ grid.innerHTML='<p class="hint">이 라인에 등록된 챔피언이 없어요. 태그 탭이나 밴픽에서 라인 태그를 지정하세요.</p>'; return; }
+  list.forEach(c=>{
+    const card=el('div','champ-card'+(muChamp===c.id?' sel':''));
+    card.innerHTML=`<img loading="lazy" src="${imgUrl(c.id)}"/><div class="nm">${esc(c.name)}</div>`;
+    card.onclick=()=>{ muChamp=c.id; renderMuGrid(); renderMuDetail(); };
+    grid.appendChild(card);
+  });
+}
+function miniChamp(id,onRemove){
+  const c=CHAMPS[id]; if(!c) return '';
+  return `<span class="mini"><img src="${imgUrl(id)}"/>${esc(c.name)}</span>`;
+}
+function renderMuDetail(){
+  const box=$('#muDetail');
+  if(!muLane){ box.innerHTML='<div class="hint">라인과 챔피언을 선택하면 상성 정보가 표시됩니다.</div>'; return; }
+  if(!muChamp){ box.innerHTML='<div class="hint">챔피언을 선택하면 상성 정보가 표시됩니다.</div>'; return; }
+  const lane=LANES.find(l=>l.key===muLane);
+  const c=CHAMPS[muChamp];
+  const bad=counterInLane(muLane,muChamp);
+  const good=favorableInLane(muLane,muChamp);
+  box.innerHTML=`
+    <div class="mu-head"><img src="${imgUrl(muChamp)}"/><div><div class="nm">${esc(c.name)}</div><div class="hint">${lane.label} 라인 상성 · 같은 라인 챔프만</div></div></div>
+    <div class="mu-block bad"><div class="mh">▼ 불리한 상성 (${bad.length})</div>
+      <div class="mbd"><div class="chiprow" id="muBadRow"></div>
+        <button class="btn primary small" id="muAddBad">+ 불리한 상성 추가</button></div></div>
+    <div class="mu-block good"><div class="mh">▲ 유리한 상성 (${good.length}) · 자동 계산</div>
+      <div class="mbd"><div class="chiprow" id="muGoodRow"></div></div></div>`;
+  // bad chips (removable)
+  const badRow=$('#muBadRow');
+  if(!bad.length) badRow.innerHTML='<span class="hint">아직 없음 — 아래 버튼으로 추가하세요.</span>';
+  bad.forEach(tid=>{
+    const cc=CHAMPS[tid]; if(!cc)return;
+    const m=el('span','mini',`<img src="${imgUrl(tid)}"/>${esc(cc.name)}<button title="제거">✕</button>`);
+    m.querySelector('button').onclick=()=>{ removeCounterLane(muLane,muChamp,tid); renderMuDetail(); renderMuGrid(); };
+    badRow.appendChild(m);
+  });
+  // good chips (auto)
+  const goodRow=$('#muGoodRow');
+  if(!good.length) goodRow.innerHTML="<span class=\"hint\">아직 없어요. 같은 라인 다른 챔피언의 '불리한 상성'에 이 챔피언이 추가되면 자동으로 나타납니다.</span>";
+  good.forEach(tid=>{
+    const cc=CHAMPS[tid]; if(!cc)return;
+    goodRow.appendChild(el('span','mini',`<img src="${imgUrl(tid)}"/>${esc(cc.name)}`));
+  });
+  $('#muAddBad').onclick=()=>openPicker();
+}
+
+/* ============================================================
+   champion editor modal
+   ============================================================ */
+let cmId=null;
+function openChampModal(id){
+  cmId=id;
+  $('#cmTitle').textContent=CHAMPS[id]?CHAMPS[id].name:id;
+  renderCmTags();
+  $('#champModal').classList.add('open');
+}
+function renderCmTags(){
+  const box=$('#cmTags'); box.innerHTML='';
+  const wrap=el('div','tagedit');
+  state.tags.forEach(t=>{
+    const isLane=LANE_LABELS.includes(t);
+    const b=el('button','te'+(isLane?' lane':'')+(hasTag(cmId,t)?' on':''),esc(t));
+    b.onclick=()=>{ toggleTag(cmId,t); b.classList.toggle('on'); refreshAll(); };
+    wrap.appendChild(b);
+  });
+  box.appendChild(wrap);
+}
+/* ---------------- champion picker (lane-scoped 불리한 상성 등록) ---------------- */
+let pkLane=null, pkOwner=null, pkSearch='';
+function openPicker(){
+  pkLane=muLane; pkOwner=muChamp; pkSearch=''; $('#pkSearch').value='';
+  const lane=LANES.find(l=>l.key===pkLane);
+  $('#pkTitle').textContent=`${CHAMPS[pkOwner].name} (${lane.label}) — 불리한 상성 선택`;
+  renderPicker();
+  $('#pickModal').classList.add('open');
+}
+function renderPicker(){
+  const grid=$('#pkGrid'); grid.innerHTML='';
+  const q=pkSearch.toLowerCase();
+  const laneLabel=LANES.find(l=>l.key===pkLane).label;
+  const cur=new Set(counterInLane(pkLane,pkOwner));
+  const list=CHAMP_LIST.filter(c=>c.id!==pkOwner && hasTag(c.id,laneLabel) && (!q||c.name.toLowerCase().includes(q)));
+  if(!list.length){ grid.innerHTML=`<p class="hint">${esc(laneLabel)} 라인 챔피언이 없어요. 먼저 태그 탭에서 이 라인 챔피언을 지정하세요.</p>`; return; }
+  list.forEach(c=>{
+    const cell=el('div','pick-cell'+(cur.has(c.id)?' on':''));
+    cell.innerHTML=`<img loading="lazy" src="${imgUrl(c.id)}"/><div class="nm">${esc(c.name)}</div>`;
+    cell.onclick=()=>{
+      if(counterInLane(pkLane,pkOwner).includes(c.id)) removeCounterLane(pkLane,pkOwner,c.id);
+      else addCounterLane(pkLane,pkOwner,c.id);
+      renderPicker();
+    };
+    grid.appendChild(cell);
+  });
+}
+
+/* ============================================================
+   GUIDE view (Notion-like)
+   ============================================================ */
+let gActive=null;
+function uid(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function ensureGuide(){
+  if(!state.guide.pages.length){
+    const id=uid();
+    state.guide.pages.push({id,title:'시작하기',content:'<p>여기에 첫 공략을 작성해보세요. 왼쪽 <b>+ 새 글</b>로 인덱스를 추가할 수 있어요.</p>'});
+    state.guide.active=id; save();
+  }
+  gActive = state.guide.active && state.guide.pages.find(p=>p.id===state.guide.active) ? state.guide.active : state.guide.pages[0].id;
+  state.guide.active=gActive;
+}
+function renderGuideIndex(){
+  const box=$('#guideIndex'); box.innerHTML=''; let clickT=null;
+  state.guide.pages.forEach(p=>{
+    const it=el('div','gitem'+(p.id===gActive?' on':''));
+    const label=el('span',null,esc(p.title||'제목 없음'));
+    label.style.cssText='flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+    label.title='더블클릭하면 이름 변경';
+    it.innerHTML='<span class="doc">📄</span>';
+    it.appendChild(label);
+    it.onclick=()=>{ clearTimeout(clickT); clickT=setTimeout(()=>selectPage(p.id),200); };
+    it.ondblclick=(e)=>{ e.stopPropagation(); clearTimeout(clickT); startRenamePage(it,label,p); };
+    const ren=el('button','btn ghost small','✎'); ren.title='이름 변경'; ren.style.opacity=.55;
+    ren.onclick=(e)=>{ e.stopPropagation(); startRenamePage(it,label,p); };
+    const del=el('button','btn ghost small','✕'); del.title='삭제'; del.style.opacity=.5;
+    del.onclick=(e)=>{ e.stopPropagation(); deletePage(p.id); };
+    it.appendChild(ren); it.appendChild(del);
+    box.appendChild(it);
+  });
+}
+function startRenamePage(it,label,p){
+  const inp=el('input','gtitle-input'); inp.value=p.title||'';
+  it.replaceChild(inp,label); inp.focus(); inp.select();
+  const commit=()=>{
+    p.title=inp.value.trim()||'제목 없음'; save();
+    if(p.id===gActive) $('#gTitle').value=p.title;
+    renderGuideIndex(); scheduleRoomSync();
+  };
+  inp.onkeydown=(e)=>{ if(e.key==='Enter'){ e.preventDefault(); inp.blur(); } else if(e.key==='Escape'){ inp.value=p.title||''; inp.blur(); } };
+  inp.onblur=commit;
+  inp.onclick=(e)=>e.stopPropagation();
+}
+function selectPage(id){
+  // save current first
+  saveCurrentPage();
+  gActive=id; state.guide.active=id; save();
+  loadPageIntoEditor();
+  renderGuideIndex();
+}
+function loadPageIntoEditor(){
+  const p=state.guide.pages.find(x=>x.id===gActive); if(!p)return;
+  $('#gTitle').value=p.title||'';
+  $('#gContent').innerHTML=p.content||'';
+}
+function saveCurrentPage(){
+  const p=state.guide.pages.find(x=>x.id===gActive); if(!p)return;
+  p.title=$('#gTitle').value;
+  p.content=$('#gContent').innerHTML;
+  save();
+}
+function addPage(){
+  saveCurrentPage();
+  const id=uid();
+  state.guide.pages.push({id,title:'새 글',content:''});
+  gActive=id; state.guide.active=id; save();
+  renderGuideIndex(); loadPageIntoEditor(); $('#gTitle').focus();
+}
+function deletePage(id){
+  if(state.guide.pages.length<=1){ toast('최소 1개의 글은 필요해요'); return; }
+  if(!confirm('이 글을 삭제할까요?')) return;
+  state.guide.pages=state.guide.pages.filter(p=>p.id!==id);
+  if(gActive===id){ gActive=state.guide.pages[0].id; state.guide.active=gActive; }
+  save(); renderGuideIndex(); loadPageIntoEditor();
+}
+
+/* ============================================================
+   share
+   ============================================================ */
+function shareData(){
+  const payload={tags:state.tags,champTags:state.champTags,counters:state.counters,picks:state.picks,guide:state.guide};
+  return JSON.stringify(payload);
+}
+/* short compressed link (offline) */
+function makeLink(){
+  saveCurrentPage();
+  if(window.LZString) return location.origin+location.pathname+'#z='+LZString.compressToEncodedURIComponent(shareData());
+  return location.origin+location.pathname+'#d='+b64e(shareData());
+}
+/* ---- online room: short code + co-editing.
+   Multiple keyless JSON backends are tried in order; the room code is prefixed
+   with the backend tag (e_<id> / b_<id>) so reads/writes hit the right one.
+   ids come from the response BODY where possible (avoids Location-header CORS). ---- */
+const NF='/.netlify/functions/room';        // 같은 도메인 서버리스 함수 (CORS 없음, 가장 안정적)
+const JBLOB='https://jsonblob.com/api/jsonBlob';
+/* CREATE attempts are tried top to bottom.
+   1) Netlify function — same-origin, no CORS at all. Works once the site is
+      deployed on Netlify with the included function. This is the reliable path.
+   2) jsonblob — best-effort public fallback for when the function isn't there
+      (e.g. opened as a local file or hosted somewhere without functions). */
+const CREATE_ATTEMPTS=[
+  {tag:'Netlify 함수', pfx:'n', run:async(body)=>{ const r=await fetch(NF,{method:'POST',body});
+    if(!r.ok) throw new Error('HTTP '+r.status); const j=await r.json(); if(!j.id) throw new Error('no id'); return j.id; }},
+  {tag:'jsonblob(simple)', pfx:'b', run:async(body)=>{ const r=await fetch(JBLOB,{method:'POST',body});
+    if(!r.ok) throw new Error('HTTP '+r.status); const id=r.headers.get('X-jsonblob')||(r.headers.get('Location')||'').split('/').pop(); if(!id) throw new Error('no id'); return id; }},
+  {tag:'jsonblob(json)', pfx:'b', run:async(body)=>{ const r=await fetch(JBLOB,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body});
+    if(!r.ok) throw new Error('HTTP '+r.status); const id=r.headers.get('X-jsonblob')||(r.headers.get('Location')||'').split('/').pop(); if(!id) throw new Error('no id (CORS hid header)'); return id; }},
+];
+const BK={
+  n:{ get:async(id)=>{ const r=await fetch(NF+'?id='+encodeURIComponent(id)); if(!r.ok) throw new Error('HTTP '+r.status); return await r.text(); },
+      put:async(id,body)=>{ await fetch(NF+'?id='+encodeURIComponent(id),{method:'PUT',body}); } },
+  b:{ get:async(id)=>{ const r=await fetch(JBLOB+'/'+id); if(!r.ok) throw new Error('HTTP '+r.status); return await r.text(); },
+      put:async(id,body)=>{ await fetch(JBLOB+'/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body}); } },
+};
+function parseCode(code){ code=(code||'').trim(); if(code.length>2 && code[1]==='_' && BK[code[0]]) return {k:code[0],id:code.slice(2)}; return {k:'b',id:code}; } // legacy = jsonblob
+let _roomTimer=null, _roomSyncing=false, _lastRoomErrors=[];
+/* The room content is wrapped as {r:<revToken>, d:<shareData>}. Every write gets
+   a fresh token; clients poll and apply any content whose token they have not
+   seen — so a friend's change is its own token and gets pulled, while my own
+   write (whose token I remember) is skipped as an echo. */
+let _seenRev=null, _pollTimer=null, _polling=false, _lastLocalEditAt=0;
+function revToken(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function wrapBody(){ _seenRev=revToken(); return JSON.stringify({r:_seenRev, d:JSON.parse(shareData())}); }
+function unwrap(parsed){
+  if(parsed && typeof parsed==='object' && parsed.d!==undefined && parsed.r!==undefined) return {rev:parsed.r, data:parsed.d};
+  return {rev:null, data:parsed}; // legacy (un-wrapped) content
+}
+function scheduleRoomSync(){
+  if(!state.roomId) return;
+  clearTimeout(_roomTimer);
+  _roomTimer=setTimeout(()=>{ roomPut().catch(()=>{}); }, 1500);
+}
+async function roomCreate(){
+  saveCurrentPage();
+  const body=wrapBody(); const errs=[];
+  for(const a of CREATE_ATTEMPTS){
+    try{ const id=await a.run(body); state.roomId=a.pfx+'_'+id; save(); _lastRoomErrors=[]; startRoomPolling(); return state.roomId; }
+    catch(e){ errs.push(a.tag+' → '+(e&&e.message?e.message:e)); }
+  }
+  _lastRoomErrors=errs;
+  const err=new Error('all-failed'); err.details=errs; throw err;
+}
+async function testRoomBackends(){
+  const body='{"_test":1}'; const out=[];
+  for(const a of CREATE_ATTEMPTS){
+    try{ const id=await a.run(body); out.push('✅ '+a.tag+' 성공 ('+id+')'); }
+    catch(e){ out.push('❌ '+a.tag+' → '+(e&&e.message?e.message:e)); }
+  }
+  return out;
+}
+async function roomPut(){
+  if(!state.roomId||_roomSyncing) return;
+  _roomSyncing=true;
+  try{ const {k,id}=parseCode(state.roomId); await BK[k].put(id,wrapBody()); }
+  finally{ _roomSyncing=false; }
+}
+async function roomGet(code){
+  const {k,id}=parseCode(code); if(!BK[k]) throw new Error('bad code');
+  return JSON.parse(await BK[k].get(id));
+}
+async function roomJoin(code){
+  const {rev,data}=unwrap(await roomGet(code));
+  _seenRev=rev;
+  mergeState(data); state.roomId=(code||'').trim();
+  try{ localStorage.setItem(LS_KEY,JSON.stringify(state)); }catch(e){}  // save without re-triggering sync
+  ensureGuide(); refreshAll(); renderGuideIndex(); loadPageIntoEditor(); renderShareBody();
+  startRoomPolling();
+}
+/* ---- live auto-sync (polling) ---- */
+function startRoomPolling(){ stopRoomPolling(); if(!state.roomId) return; _pollTimer=setInterval(roomPoll, 4000); }
+function stopRoomPolling(){ if(_pollTimer){ clearInterval(_pollTimer); _pollTimer=null; } }
+function isEditingNow(){
+  const a=document.activeElement;
+  if(a){ if(a.id==='gContent'||a.id==='gTitle') return true; if(a.classList && a.classList.contains('gtitle-input')) return true; }
+  if(Date.now()-_lastLocalEditAt < 3500) return true;   // typed/changed very recently
+  return false;
+}
+async function roomPoll(){
+  if(!state.roomId||_polling||_roomSyncing) return;
+  _polling=true;
+  try{
+    const {rev,data}=unwrap(await roomGet(state.roomId));
+    if(rev && rev===_seenRev) return;     // unchanged, or my own echo
+    if(isEditingNow()) return;            // don't overwrite active editing; retry next tick
+    _seenRev=rev;
+    applyRemote(data);
+  }catch(e){}
+  finally{ _polling=false; }
+}
+function applyRemote(data){
+  mergeState(data);
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}  // direct save: don't re-trigger a PUT
+  ensureGuide(); refreshAll(); renderGuideIndex();
+  const a=document.activeElement;
+  if(!(a && (a.id==='gContent'||a.id==='gTitle'))) loadPageIntoEditor();
+  const sm=$('#shareModal'); if(sm && sm.classList.contains('open')) renderShareBody();
+  toast('🔄 친구의 변경사항이 반영됐어요');
+}
+function roomCode(){ return state.roomId||''; }
+function roomLink(){ return state.roomId ? location.origin+location.pathname+'#room='+state.roomId : ''; }
+
+function openShare(){ renderShareBody(); $('#shareModal').classList.add('open'); }
+function renderShareBody(){
+  const inRoom=!!state.roomId;
+  $('#shRoomState').innerHTML = inRoom
+    ? `<div class="mini" style="background:var(--good-soft)"><b>🟢 실시간 자동 동기화 중</b></div>
+       <label class="hint" style="font-weight:800;display:block;margin-top:10px">공유 코드 (친구에게 이 코드만 보내면 돼요)</label>
+       <div style="display:flex;gap:8px;margin:4px 0"><input class="searchbox" id="shCode" readonly value="${esc(roomCode())}" style="flex:1;font-family:ui-monospace,monospace;font-weight:700"/><button class="btn primary small" id="shCopyCode">코드 복사</button></div>
+       <label class="hint" style="font-weight:800;display:block;margin-top:8px">또는 링크</label>
+       <div style="display:flex;gap:8px;margin:4px 0"><input class="searchbox" id="shRoomLink" readonly value="${esc(roomLink())}" style="flex:1"/><button class="btn small" id="shCopyRoomLink">복사</button></div>
+       <div style="display:flex;gap:8px;margin-top:8px"><button class="btn small" id="shPull">지금 새로고침</button><button class="btn ghost small" id="shLeave">방 나가기</button></div>
+       <p class="hint" style="margin:8px 0 0">내 변경은 자동 저장되고, 친구 변경도 <b>몇 초 안에 자동으로</b> 반영돼요. (내가 글을 입력하는 중에는 잠시 미뤘다가 반영) 같은 칸을 동시에 고치면 마지막 저장이 적용됩니다.</p>`
+    : `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="shCreate">🔗 온라인 공유 방 만들기 (짧은 코드)</button>
+       <button class="btn small" id="shTest">연결 테스트</button></div>
+       <p class="hint" style="margin:8px 0 0">방을 만들면 짧은 <b>공유 코드</b>가 생겨요. 친구에게 코드만 보내면 친구도 열어서 같이 편집할 수 있어요.</p>
+       <div id="shDiag" style="margin-top:8px"></div>
+       <div style="height:1px;background:var(--line);margin:14px 0"></div>
+       <label class="hint" style="font-weight:800;display:block">공유 코드로 참여</label>
+       <div style="display:flex;gap:8px;margin:4px 0"><input class="searchbox" id="shJoinCode" placeholder="친구가 보낸 코드 입력…" style="flex:1"/><button class="btn small" id="shJoin">참여</button></div>`;
+  bindShareBody();
+}
+function showDiag(lines,color){
+  const d=$('#shDiag'); if(!d) return;
+  d.innerHTML=`<div style="font-size:12px;line-height:1.6;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-family:ui-monospace,monospace;color:${color||'#444'};white-space:pre-wrap;word-break:break-all">${esc(lines.join('\n'))}</div>`;
+}
+function bindShareBody(){
+  // offline link is always available
+  $('#shareLink').value=makeLink();
+  const on=(id,fn)=>{ const e=$('#'+id); if(e) e.onclick=fn; };
+  on('shCreate', async ()=>{
+    const b=$('#shCreate'); b.textContent='방 만드는 중…'; b.disabled=true;
+    try{ await roomCreate(); toast('공유 방을 만들었어요'); renderShareBody(); }
+    catch(e){
+      console.warn('roomCreate failed:',e); b.disabled=false; b.textContent='🔗 온라인 공유 방 만들기 (짧은 코드)';
+      const errs=(e&&e.details)?e.details:['알 수 없는 오류'];
+      showDiag(['온라인 공유 실패 — 모든 방법 실패:',...errs,'',"→ 'Netlify 함수' 가 404/오류면 함수가 아직 배포되지 않은 거예요.",'  (Netlify에 함수 파일까지 같이 배포해야 합니다)','→ 그게 어렵다면 아래 압축 링크/파일 내보내기로 공유하세요.'],'#e5484d');
+      toast('온라인 공유 실패 — 아래 진단 메시지를 확인하세요');
+    }
+  });
+  on('shTest', async ()=>{
+    const b=$('#shTest'); b.textContent='테스트 중…'; b.disabled=true;
+    showDiag(['각 저장소에 연결 시도 중…']);
+    try{
+      const out=await testRoomBackends();
+      // 'Netlify 함수'가 성공이면 정상 — 나머지(보조)는 실패해도 무관
+      const nfOk = out.some(l=>l.startsWith('✅') && l.includes('Netlify'));
+      const anyOk = out.some(l=>l.startsWith('✅'));
+      const labeled = out.map(l=> (l.includes('jsonblob') ? l.replace('❌','◽').replace(' → ',' (보조 - 안 써도 됨) → ') : l));
+      if(nfOk) showDiag(['✅ 정상! 이제 "온라인 공유 방 만들기"를 누르면 됩니다.','(아래 보조 줄은 무시하세요)','',...labeled],'#1aa672');
+      else showDiag(labeled, anyOk?'#1aa672':'#e5484d');
+    }
+    catch(e){ showDiag(['테스트 오류: '+(e&&e.message?e.message:e)],'#e5484d'); }
+    b.textContent='연결 테스트'; b.disabled=false;
+  });
+  on('shJoin', async ()=>{
+    const code=($('#shJoinCode').value||'').trim(); if(!code) return;
+    try{ await roomJoin(code); toast('공유 방에 참여했어요'); }catch(e){ toast('코드를 찾을 수 없어요'); }
+  });
+  on('shPull', async ()=>{ try{ await roomJoin(state.roomId); toast('최신 내용을 불러왔어요'); }catch(e){ toast('불러오기 실패'); } });
+  on('shLeave', ()=>{ stopRoomPolling(); _seenRev=null; state.roomId=null; save(); renderShareBody(); toast('방에서 나갔어요'); });
+  on('shCopyCode', ()=>copyText(roomCode(),'코드가 복사됐어요'));
+  on('shCopyRoomLink', ()=>copyText(roomLink(),'링크가 복사됐어요'));
+}
+async function copyText(v,msg){
+  try{ await navigator.clipboard.writeText(v); toast(msg); }
+  catch(e){ const t=document.createElement('textarea'); t.value=v; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); toast(msg); }
+}
+
+/* ============================================================
+   tab switching + wiring
+   ============================================================ */
+function refreshAll(){
+  renderTagSidebar(); renderTagGrid();
+  renderBPFilters(); renderBPGrid(); renderLaneBoxes();
+  renderMuIndex(); renderMuGrid(); renderMuDetail();
+}
+function switchTab(tab){
+  $all('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  $all('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+tab));
+  if(tab==='guide'){ loadPageIntoEditor(); renderGuideIndex(); }
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+function wire(){
+  $all('.tab-btn').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+  $('#shareBtn').onclick=openShare;
+  $('#resetBtn').onclick=()=>{ if(confirm('저장된 모든 데이터를 초기화할까요?')){ localStorage.removeItem(LS_KEY); location.reload(); } };
+
+  // tags
+  $('#addTagBtn').onclick=addTag;
+  $('#newTagInput').addEventListener('keydown',e=>{if(e.key==='Enter')addTag();});
+  $('#tagSearch').addEventListener('input',e=>{tagSearch=e.target.value;renderTagGrid();});
+
+  // banpick
+  $all('.modebtn').forEach(b=>b.onclick=()=>setBPMode(b.dataset.mode));
+  $('#bpSearch').addEventListener('input',e=>{bpSearch=e.target.value;renderBPGrid();});
+  $('#bpClearFilter').onclick=()=>{bpFilterTags.clear();renderBPFilters();renderBPGrid();};
+
+  // champ modal
+  $all('#champModal [data-close]').forEach(b=>b.onclick=()=>{$('#champModal').classList.remove('open');refreshAll();});
+  $('#champModal').addEventListener('click',e=>{if(e.target.id==='champModal'){$('#champModal').classList.remove('open');refreshAll();}});
+
+  // picker (lane-scoped counter registration from 상성 tab)
+  $('#pkSearch').addEventListener('input',e=>{pkSearch=e.target.value;renderPicker();});
+  $all('#pickModal [data-pkclose]').forEach(b=>b.onclick=()=>{$('#pickModal').classList.remove('open');renderMuDetail();renderMuGrid();});
+  $('#pickModal').addEventListener('click',e=>{if(e.target.id==='pickModal'){$('#pickModal').classList.remove('open');renderMuDetail();renderMuGrid();}});
+
+  // guide
+  $('#addPageBtn').onclick=addPage;
+  let gt;
+  $('#gTitle').addEventListener('input',()=>{clearTimeout(gt);gt=setTimeout(()=>{saveCurrentPage();renderGuideIndex();},400);});
+  let gc;
+  $('#gContent').addEventListener('input',()=>{clearTimeout(gc);gc=setTimeout(saveCurrentPage,500);});
+  $all('#gToolbar button').forEach(b=>b.onmousedown=(e)=>{
+    e.preventDefault();
+    const cmd=b.dataset.cmd, val=b.dataset.val;
+    if(cmd==='formatBlock') document.execCommand('formatBlock',false,val);
+    else document.execCommand(cmd,false,null);
+    $('#gContent').focus();
+  });
+
+  // share modal
+  $all('#shareModal [data-shclose]').forEach(b=>b.onclick=()=>$('#shareModal').classList.remove('open'));
+  $('#shareModal').addEventListener('click',e=>{if(e.target.id==='shareModal')$('#shareModal').classList.remove('open');});
+  $('#copyLinkBtn').onclick=()=>copyText($('#shareLink').value,'링크가 복사됐어요');
+  $('#exportBtn').onclick=()=>{
+    saveCurrentPage();
+    const blob=new Blob([shareData()],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download='lol-guide-'+new Date().toISOString().slice(0,10)+'.json'; a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  $('#importBtn').onclick=()=>$('#importFile').click();
+  $('#importFile').onchange=(e)=>{
+    const f=e.target.files[0]; if(!f)return;
+    const rd=new FileReader();
+    rd.onload=()=>{ try{ mergeState(JSON.parse(rd.result)); save(); ensureGuide(); refreshAll(); renderGuideIndex(); loadPageIntoEditor(); $('#shareModal').classList.remove('open'); toast('불러왔어요'); }catch(err){ toast('파일을 읽을 수 없어요'); } };
+    rd.readAsText(f);
+  };
+
+  // esc closes modals
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ $all('.modal-bg.open').forEach(m=>m.classList.remove('open')); refreshAll(); } });
+}
+
+/* ============================================================
+   init
+   ============================================================ */
+async function init(){
+  load();
+  wire();
+  try{
+    await loadChampions();
+  }catch(e){
+    $('#loadingPane').innerHTML='<div style="text-align:center"><p style="font-weight:800">챔피언 데이터를 불러오지 못했어요.</p><p class="hint">인터넷 연결을 확인하고 새로고침해주세요.</p></div>';
+    return;
+  }
+  $('#loadingPane').style.display='none';
+  if(pendingRoom){
+    try{ await roomJoin(pendingRoom); history.replaceState(null,'',location.pathname+location.search); toast('공유 방에 참여했어요'); }
+    catch(e){ toast('공유 방을 불러오지 못했어요'); }
+  }
+  ensureGuide();
+  updateTagInfo();
+  refreshAll();
+  renderGuideIndex(); loadPageIntoEditor();
+  setBPMode('pick');
+  switchTab('tags');
+}
+init();
+</script>
+</body>
+</html>
