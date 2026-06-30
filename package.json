@@ -1,0 +1,9 @@
+{
+  "name": "lol-guide",
+  "version": "1.0.0",
+  "private": true,
+  "description": "롤 공략집 - 온라인 공유 방 함수 의존성",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}
